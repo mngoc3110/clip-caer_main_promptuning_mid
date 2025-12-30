@@ -149,29 +149,46 @@ class VideoDataset(data.Dataset):
 
     def get(self, record, indices):
         video_frames_path = glob.glob(os.path.join(record.path, '*'))
-        video_frames_path.sort()  
-        random_num = random.random()
-        images = list()
-        images_face = list()
+        video_frames_path.sort()
+
+        real_nframes = len(video_frames_path)
+        if real_nframes == 0:
+            # folder rỗng -> trả dummy để không crash
+            dummy = torch.zeros((self.num_segments * self.duration, 3, self.image_size, self.image_size))
+            return dummy, dummy, record.label - 1
+
+        images = []
+        images_face = []
+
+        # IMPORTANT: dùng real_nframes thay vì record.num_frames
         for seg_ind in indices:
             p = int(seg_ind)
-            for i in range(self.duration):
-                img_path = os.path.join(video_frames_path[p])
+
+            # clamp p vào [0, real_nframes-1]
+            if p < 0:
+                p = 0
+            if p >= real_nframes:
+                p = real_nframes - 1
+
+            for _ in range(self.duration):
+                # clamp lại mỗi lần tăng p
+                if p >= real_nframes:
+                    p = real_nframes - 1
+
+                img_path = video_frames_path[p]
                 parent_dir = os.path.dirname(img_path)
                 file_name = os.path.basename(img_path)
 
-                if parent_dir in self.boxs:
-                    if file_name in self.boxs[parent_dir]:
-                        box = self.boxs[parent_dir][file_name]
-                    else:
-                        box = None
-                else:
-                    box = None
+                # face box (optional)
+                box = None
+                if parent_dir in self.boxs and file_name in self.boxs[parent_dir]:
+                    box = self.boxs[parent_dir][file_name]
 
-                img_pil = Image.open(img_path)
-                img_pil_face = Image.open(img_path)
-                body_box_path = parent_dir
-                body_box = self.body_boxes[body_box_path] if body_box_path in self.body_boxes else None
+                img_pil = Image.open(img_path).convert("RGB")
+                img_pil_face = img_pil.copy()
+
+                # body box (optional)
+                body_box = self.body_boxes[parent_dir] if parent_dir in self.body_boxes else None
                 if body_box is not None:
                     left, upper, right, lower = body_box
                     img_pil_body = img_pil.crop((left, upper, right, lower))
@@ -179,16 +196,14 @@ class VideoDataset(data.Dataset):
                     img_pil_body = img_pil
 
                 img_cv_body = self._pil2cv(img_pil_body)
-                img_cv_body, r = self._resize_image(img_cv_body, self.image_size, self.image_size)
+                img_cv_body, _ = self._resize_image(img_cv_body, self.image_size, self.image_size)
                 img_pil_body = self._cv2pil(img_cv_body)
-                seg_imgs = [img_pil_body]
-                
 
-                seg_imgs_face = [self._face_detect(img_pil_face,box,margin=20,mode='face')]
+                images.append(img_pil_body)
+                images_face.append(self._face_detect(img_pil_face, box, margin=20, mode="face"))
 
-                images.extend(seg_imgs)
-                images_face.extend(seg_imgs_face)
-                if p < record.num_frames - 1:
+                # tăng p nhưng không vượt real_nframes
+                if p < real_nframes - 1:
                     p += 1
 
         images = self.transform(images)
@@ -196,7 +211,8 @@ class VideoDataset(data.Dataset):
 
         images_face = self.transform(images_face)
         images_face = torch.reshape(images_face, (-1, 3, self.image_size, self.image_size))
-        return images_face,images,record.label-1
+
+        return images_face, images, record.label - 1
 
     def __len__(self):
         return len(self.video_list)
