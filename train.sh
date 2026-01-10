@@ -2,7 +2,7 @@
 
 python main.py \
     --mode train \
-    --exper-name prompt_tuning_batch-size-2 \
+    --exper-name prompt_tuning \
     --gpu mps \
     --epochs 20 \
     --batch-size 2 \
@@ -21,11 +21,11 @@ python main.py \
     --seed 42 \
     --print-freq 10 \
     --root-dir ./ \
-    --train-annotation RAER/annotation/train.txt \
-    --test-annotation RAER/annotation/test.txt \
+    --train-annotation /kaggle/input/raer-annot/annotation/train_80.txt \
+    --test-annotation /kaggle/input/raer-annot/annotation/valid_20.txt \
     --clip-path ViT-B/32 \
-    --bounding-box-face RAER/bounding_box/face.json \
-    --bounding-box-body RAER/bounding_box/body.json \
+    --bounding-box-face /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/face.json \
+    --bounding-box-body /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/body.json \
     --text-type class_descriptor \
     --contexts-number 8 \
     --class-token-position end \
