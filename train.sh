@@ -22,7 +22,7 @@ python main.py \
     --print-freq 10 \
     --root-dir ./ \
     --train-annotation /kaggle/input/raer-annot/annotation/train_80.txt \
-    --test-annotation /kaggle/input/raer-annot/annotation/valid_20.txt \
+    --test-annotation /kaggle/input/raer-annot/annotation/val_20.txt \
     --clip-path ViT-B/32 \
     --bounding-box-face /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/face.json \
     --bounding-box-body /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/body.json \
