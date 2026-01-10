@@ -1,0 +1,40 @@
+#!/bin/bash
+
+python main.py \
+    --mode train \
+    --exper-name prompt_tuning \
+    --gpu mps \
+    --epochs 20 \
+    --batch-size 2 \
+    --workers 2 \
+    --lr 0.0003 \
+    --lr-image-encoder 1e-6 \
+    --lr-prompt-learner 0.001 \
+    --weight-decay 0.0001 \
+    --momentum 0.9 \
+    --milestones 10 15 \
+    --gamma 0.1 \
+    --temporal-layers 1 \
+    --num-segments 16 \
+    --duration 1 \
+    --image-size 224 \
+    --seed 42 \
+    --print-freq 10 \
+    --root-dir ./ \
+    --train-annotation /kaggle/input/raer-annot/annotation/train.txt \
+    --test-annotation /kaggle/input/raer-annot/annotation/test.txt \
+    --clip-path ViT-B/32 \
+    --bounding-box-face /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/face.json \
+    --bounding-box-body /kaggle/input/raer-video-emotion-dataset/RAER/bounding_box/body.json \
+    --text-type class_descriptor \
+    --contexts-number 8 \
+    --class-token-position end \
+    --class-specific-contexts True \
+    --load_and_tune_prompt_learner True \
+    --lambda-mi 1.0 \
+    --lambda-dc 2.0 \
+    --mi-warmup 2 \
+    --mi-ramp 5 \
+    --dc-warmup 3 \
+    --dc-ramp 5 \
+    --label-smoothing 0.1
