@@ -3,7 +3,7 @@
 python main.py \
     --mode train \
     --exper-name prompt_tuning \
-    --gpu mps \
+    --gpu 0 \
     --epochs 20 \
     --batch-size 8 \
     --workers 2 \
