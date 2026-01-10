@@ -5,7 +5,7 @@ python main.py \
     --exper-name prompt_tuning \
     --gpu mps \
     --epochs 20 \
-    --batch-size 2 \
+    --batch-size 16 \
     --workers 2 \
     --lr 0.0003 \
     --lr-image-encoder 1e-6 \
